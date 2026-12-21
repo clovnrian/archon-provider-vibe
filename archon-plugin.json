@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "kind": "provider",
+  "name": "provider-vibe",
+  "description": "Run host workflow nodes with Mistral Vibe.",
+  "executable": "archon-provider-vibe",
+  "compatibility": { "archon": "0.20.2" }
+}

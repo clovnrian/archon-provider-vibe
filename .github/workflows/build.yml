@@ -1,0 +1,60 @@
+name: Verify and build provider
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15
+            target: darwin-arm64
+          - runner: ubuntu-24.04
+            target: linux-x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - run: bun --no-env-file install --frozen-lockfile
+      - run: bun run check
+      - run: bun run build --target=bun-$TARGET --outfile dist/archon-provider-vibe-$TARGET
+        env:
+          TARGET: ${{ matrix.target }}
+      - run: bun run test
+        env:
+          TEST_PROVIDER_BINARY: dist/archon-provider-vibe-${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider-${{ matrix.target }}
+          path: dist/archon-provider-vibe-${{ matrix.target }}
+          if-no-files-found: error
+
+  release-assets:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: provider-*
+          merge-multiple: true
+          path: dist
+      - working-directory: dist
+        run: |
+          sha256sum archon-provider-vibe-darwin-arm64 archon-provider-vibe-linux-x64 > checksums.txt
+          cp ../vendor/provider-contract/LICENSE archon-provider-contract.LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist/
+          if-no-files-found: error

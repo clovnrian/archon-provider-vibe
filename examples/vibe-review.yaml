@@ -1,0 +1,11 @@
+name: vibe-review
+description: Review a checkout with Mistral Vibe and summarize the findings in the same session.
+provider: vibe
+
+nodes:
+  - id: review
+    prompt: Review the current checkout for correctness issues. Do not edit files.
+  - id: summarize
+    depends_on: [review]
+    context: shared
+    prompt: Summarize the three most important findings from your review.

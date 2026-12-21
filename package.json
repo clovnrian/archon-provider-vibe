@@ -1,0 +1,23 @@
+{
+  "name": "archon-provider-vibe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "bun --no-env-file test",
+    "build": "bun --no-env-file build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig src/main.ts"
+  },
+  "dependencies": {
+    "@archon/provider-contract": "workspace:*",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.10",
+    "typescript": "5.9.3"
+  },
+  "workspaces": [
+    "vendor/provider-contract"
+  ]
+}
