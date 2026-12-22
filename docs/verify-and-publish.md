@@ -1,6 +1,6 @@
 # Verify, release, and list the Vibe provider
 
-v0.1.0 targets Archon **0.20.2** and Mistral Vibe **3.2.5** on Apple Silicon macOS and Linux x64.
+This source targets Archon **0.20.2** and stable Mistral Vibe releases from **3.2.5** up to **3.3.0** exclusive on Apple Silicon macOS and Linux x64. The published v0.1.0 release requires Vibe 3.2.5.
 
 ## 1. Verify the source
 
@@ -14,7 +14,7 @@ v0.1.0 targets Archon **0.20.2** and Mistral Vibe **3.2.5** on Apple Silicon mac
    TEST_PROVIDER_BINARY=dist/archon-provider-vibe bun run test
    ```
 
-3. With Archon 0.20.2 on `PATH` and Vibe 3.2.5 installed, run the two-node smoke test. Use the absolute path to the Vibe executable if several versions are installed.
+3. With Archon 0.20.2 on `PATH` and a supported Vibe patch installed, run the two-node smoke test. Use the absolute path to the Vibe executable if several versions are installed.
 
    ```sh
    archon --version
@@ -24,30 +24,29 @@ v0.1.0 targets Archon **0.20.2** and Mistral Vibe **3.2.5** on Apple Silicon mac
 
    The smoke test uses temporary Archon and Vibe homes and a test model on localhost. A passing run prints `Archon completed both nodes in one Vibe session. Both pwd calls ran in the checkout.` It also verifies that the second node kept the first node's model. This check uses no model API credentials.
 
-## 2. Package the GitHub release
+## 2. Publish the GitHub release
 
-1. In a checkout of the exact commit verified in step 1, create and push the release tag.
+1. In a checkout of the tested commit that contains the release workflow, create and push a new version tag. Substitute the version you are releasing for `v0.1.1`.
 
    ```sh
-   git tag -a v0.1.0 -m "Release v0.1.0"
-   git push origin refs/tags/v0.1.0
+   git tag -a v0.1.1 -m "Release v0.1.1"
+   git push origin refs/tags/v0.1.1
    ```
 
-2. Open the Actions run for `v0.1.0`. After both platform builds pass, download and unzip the **release-assets** artifact. It should contain these four files.
+2. Open the [Actions run](https://github.com/clovnrian/archon-provider-vibe/actions/workflows/build.yml) for the new tag. After both platform builds and tests pass, CI generates the checksums, uploads the four files to a draft, and publishes it. Confirm the new release appears under [GitHub Releases](https://github.com/clovnrian/archon-provider-vibe/releases) with these assets.
 
    - `archon-provider-vibe-darwin-arm64`
    - `archon-provider-vibe-linux-x64`
    - `checksums.txt`
    - `archon-provider-contract.LICENSE.txt`
 
-3. From the extracted artifact directory, verify both binaries with `shasum -a 256 -c checksums.txt` on macOS or `sha256sum -c checksums.txt` on Linux. Both should report `OK`.
-4. In [GitHub Releases](https://github.com/clovnrian/archon-provider-vibe/releases), draft a release using the existing `v0.1.0` tag. Attach the four extracted files individually and publish the release. Archon reads the manifest from the tag and checks the downloaded executable against the checksum file. [Archon plugin publishing guide](https://archon.diy/guides/publishing-plugins/#build-and-release-an-executable)
+3. If uploading fails, rerun the failed job. It can reuse the draft and publish after all four files upload. Archon reads the manifest from the tag and checks the downloaded executable against `checksums.txt`. [Archon plugin publishing guide](https://archon.diy/guides/publishing-plugins/#build-and-release-an-executable)
 
 ## 3. Verify what users install
 
-Use a fresh terminal session with Archon 0.20.2 and a working Vibe 3.2.5 login or model configuration. Set `VIBE_BIN_PATH` to an absolute path if you need to choose a specific executable. Repeat this check on both supported platforms if available.
+Use a fresh terminal session with Archon 0.20.2 and a working Vibe login or model configuration for the release you are verifying. Set `VIBE_BIN_PATH` to an absolute path if you need to choose a specific executable. Repeat this check on both supported platforms if available.
 
-1. From a clone of this repository, create an isolated Archon home and install the tagged release.
+1. From a clone of this repository, create an isolated Archon home and install the tagged release. Replace `v0.1.0` with the published tag you want to test.
 
    ```sh
    export ARCHON_HOME="$(mktemp -d)"
@@ -56,7 +55,7 @@ Use a fresh terminal session with Archon 0.20.2 and a working Vibe 3.2.5 login o
    archon doctor
    ```
 
-   Look for the provider at tag `v0.1.0` and a passing Vibe CLI check. The doctor check verifies the executable and version. The next step verifies that Vibe can actually use your configured model.
+   Look for the selected tag and a passing Vibe CLI check. The doctor check verifies the executable and version. The next step verifies that Vibe can actually use your configured model.
 
 2. In that clone, run the example workflow. It uses your Vibe configuration and can send model requests.
 

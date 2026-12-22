@@ -7,7 +7,6 @@ import {
 } from '@archon/provider-contract';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { VIBE_VERSION } from './vibe-cli';
 
 export const nativeSessionId = z.string().regex(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/);
 
@@ -88,7 +87,7 @@ const outcomes = {
 const integer = z.number().int().nonnegative();
 const exportSchema = z.object({
   schema_version: z.literal(1),
-  vibe_version: z.literal(VIBE_VERSION),
+  vibe_version: z.string(),
   session_id: nativeSessionId.nullable(),
   outcome: z.enum(Object.keys(outcomes) as (keyof typeof outcomes)[]),
   exit_code: integer,
@@ -101,7 +100,9 @@ const exportSchema = z.object({
 
 type RunExport = z.infer<typeof exportSchema>;
 
-export async function readRunExport(path: string, exitCode: number): Promise<RunExport> {
+export async function readRunExport(
+  path: string, exitCode: number, cliVersion: string,
+): Promise<RunExport> {
   let exported: unknown;
   try {
     exported = JSON.parse(await readFile(path, 'utf8'));
@@ -109,7 +110,10 @@ export async function readRunExport(path: string, exitCode: number): Promise<Run
     throw new Error('Vibe did not write a readable run export.');
   }
   const parsed = exportSchema.safeParse(exported);
-  if (!parsed.success || parsed.data.exit_code !== exitCode || outcomes[parsed.data.outcome] !== exitCode) {
+  if (
+    !parsed.success || parsed.data.vibe_version !== cliVersion ||
+    parsed.data.exit_code !== exitCode || outcomes[parsed.data.outcome] !== exitCode
+  ) {
     throw new Error('Vibe run export does not match the supported format or process exit.');
   }
   return parsed.data;

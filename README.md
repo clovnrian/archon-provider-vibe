@@ -7,8 +7,8 @@ and cost when Vibe supplies them, and resumes Vibe's saved sessions.
 ## Prerequisites
 
 - Archon **0.20.2** on Apple Silicon macOS or Linux x64
-- Mistral Vibe **3.2.5**, installed on the Archon host. For example, run
-  `uv tool install 'mistral-vibe==3.2.5'`.
+- A stable Mistral Vibe **3.2** release at **3.2.5 or later**, installed on the
+  Archon host. For example, run `uv tool install 'mistral-vibe>=3.2.5,<3.3.0'`.
 - A working native Vibe setup on that host. Use Vibe's own login or configure
   the API credentials required by your Vibe model provider.
 
@@ -16,7 +16,8 @@ The Archon process must find `vibe` on its `PATH`. Set `VIBE_BIN_PATH` to an
 absolute executable path to use a specific installation. Archon can install
 the plugin before Vibe is available. Run `archon doctor` to check CLI availability.
 
-Install the plugin after the v0.1.0 release is published.
+The existing v0.1.0 binary release requires Vibe 3.2.5. The patch range above
+applies to builds from this source.
 
 ```sh
 archon plugin add clovnrian/archon-provider-vibe@v0.1.0
@@ -66,7 +67,8 @@ VIBE_BIN_PATH=/absolute/path/to/vibe bun --no-env-file tests/smoke.ts dist/archo
 
 The smoke test uses Archon 0.20.2 on `PATH`, separate Archon and Vibe homes, and
 a loopback test model. CI produces platform binaries, `checksums.txt`, and the
-vendored license in the `release-assets` artifact.
+vendored license in the `release-assets` artifact. Pushing a new `v*` tag
+publishes those files to GitHub Releases after both platform builds pass.
 
 [Archon provider contract](https://github.com/coleam00/Archon/tree/v0.20.2/packages/provider-contract) ·
 [Vibe programmatic mode](https://github.com/mistralai/mistral-vibe/blob/v3.2.5/docs/programmatic-mode.md)

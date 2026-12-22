@@ -141,6 +141,23 @@ for (const mode of ['adapter', 'process'] as const) {
       expect(chunks.at(-2)).toMatchObject({ type: 'result', text: 'héllo' });
     });
 
+    test('accepts a later 3.2 patch and reads its export', async () => {
+      const data = await setup('success');
+      data.env.TEST_VIBE_VERSION = '3.2.7';
+      const chunks = await collect(turn(data));
+      expect(chunks.at(-2)).toMatchObject({ type: 'result', sessionId, tokens: { input: 12, output: 3 } });
+      expect(chunks.at(-1)).toEqual({ type: 'settled' });
+    });
+
+    test('rejects incompatible export metadata even for a supported patch', async () => {
+      for (const metadata of [{ TEST_VIBE_EXPORT_SCHEMA: '2' }, { TEST_VIBE_EXPORT_VERSION: '3.2.8' }]) {
+        const data = await setup('success');
+        Object.assign(data.env, metadata, { TEST_VIBE_VERSION: '3.2.7' });
+        await expect(collect(turn(data))).rejects.toThrow('Vibe run export does not match');
+        expect(existsSync(JSON.parse(await readFile(data.record, 'utf8')).dir)).toBe(false);
+      }
+    });
+
     test('resumes the exact native session with its saved model', async () => {
       const data = await setup('success');
       const chunks = await collect(turn(data, { model: 'ignored' }, sessionId));
@@ -224,11 +241,18 @@ test('handshake, discovery, and credential check work without Vibe', async () =>
   });
 });
 
-test('reports an unsupported CLI version', async () => {
-  await usePlugin({ ...process.env, VIBE_BIN_PATH: fixture, TEST_VIBE_VERSION: '2.9.5' }, async client => {
+test.each(['2.9.5', '3.2.4', '3.2.7-rc.1', '3.3.0'])('rejects unsupported Vibe %s', async version => {
+  await usePlugin({ ...process.env, VIBE_BIN_PATH: fixture, TEST_VIBE_VERSION: version }, async client => {
     const { checks } = await client.diagnose({ signal: AbortSignal.timeout(5_000) });
     expect(checks[0]).toMatchObject({ status: 'fail' });
     expect(checks[0].message).toContain('3.2.5');
+  });
+});
+
+test('doctor reports the installed supported patch', async () => {
+  await usePlugin({ ...process.env, VIBE_BIN_PATH: fixture, TEST_VIBE_VERSION: '3.2.7' }, async client => {
+    const { checks } = await client.diagnose({ signal: AbortSignal.timeout(5_000) });
+    expect(checks[0]).toMatchObject({ status: 'ok', message: 'Vibe 3.2.7 is available.' });
   });
 });
 

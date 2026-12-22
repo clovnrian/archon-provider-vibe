@@ -27,7 +27,7 @@ jobs:
           bun-version: '1.4.5'
       - run: bun --no-env-file install --frozen-lockfile
       - run: bun run check
-      - run: bun run build --target=bun-$TARGET --outfile dist/archon-provider-vibe-$TARGET
+      - run: bun run build --target="bun-$TARGET" --outfile "dist/archon-provider-vibe-$TARGET"
         env:
           TARGET: ${{ matrix.target }}
       - run: bun run test
@@ -38,6 +38,7 @@ jobs:
           name: provider-${{ matrix.target }}
           path: dist/archon-provider-vibe-${{ matrix.target }}
           if-no-files-found: error
+          overwrite: true
 
   release-assets:
     needs: build
@@ -58,3 +59,52 @@ jobs:
           name: release-assets
           path: dist/
           if-no-files-found: error
+          overwrite: true
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created
+    needs: release-assets
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: release
+      - name: Publish tagged release
+        working-directory: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          assets=(
+            archon-provider-vibe-darwin-arm64
+            archon-provider-vibe-linux-x64
+            checksums.txt
+            archon-provider-contract.LICENSE.txt
+          )
+          for asset in "${assets[@]}"; do
+            if [[ ! -s "$asset" ]]; then
+              echo "Missing or empty release asset: $asset" >&2
+              exit 1
+            fi
+          done
+          sha256sum --strict --check checksums.txt
+
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft'); then
+            if [[ "$draft" != true ]]; then
+              echo "Release $RELEASE_TAG is already published."
+              exit 0
+            fi
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes
+          fi
+
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          gh release edit "$RELEASE_TAG" --draft=false

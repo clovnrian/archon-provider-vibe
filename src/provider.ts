@@ -13,7 +13,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { version } from '../package.json';
-import { inspectVibe, startVibe, VIBE_VERSION } from './vibe-cli';
+import { inspectVibe, startVibe, VIBE_VERSION_RANGE } from './vibe-cli';
 import { failureResult, mapEntry, nativeSessionId, readRunExport, terminalResult } from './vibe-output';
 
 export const descriptor = {
@@ -73,8 +73,8 @@ export class VibeProvider implements IAgentProvider {
       id: 'vibe.cli',
       label: 'Vibe CLI',
       ...('problem' in check
-        ? { status: 'fail', message: check.problem, remedy: `Install Vibe ${VIBE_VERSION} or set VIBE_BIN_PATH.` }
-        : { status: 'ok', message: `Vibe ${VIBE_VERSION} is available.` }),
+        ? { status: 'fail', message: check.problem, remedy: `Install a supported Vibe release (${VIBE_VERSION_RANGE}) or set VIBE_BIN_PATH.` }
+        : { status: 'ok', message: `Vibe ${check.version} is available.` }),
     }] };
   }
 
@@ -135,7 +135,7 @@ export class VibeProvider implements IAgentProvider {
               }
             }
             if (signal?.aborted) return;
-            const run = await readRunExport(outputPath, await runtime.exitCode());
+            const run = await readRunExport(outputPath, await runtime.exitCode(), check.version);
             if (run.outcome === 'terminated' || run.outcome === 'aborted') {
               throw new Error('Vibe stopped before completing the turn.');
             }

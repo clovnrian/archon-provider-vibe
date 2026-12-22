@@ -144,7 +144,9 @@ nodes:
     idle_timeout: 30000
 `);
   assert.match(await command('archon', '--version'), /Archon CLI v0\.20\.2\b/);
-  assert.equal((await command(vibe, '--version')).trim(), 'vibe 3.2.5');
+  const vibeVersion = (await command(vibe, '--version')).trim();
+  assert.match(vibeVersion, /^vibe \d+\.\d+\.\d+/);
+  console.log(`Testing ${vibeVersion}.`);
   await command('git', 'init', '-b', 'main');
   await command('git', 'add', '.');
   await command('git', '-c', 'user.name=Smoke test', '-c', 'user.email=smoke@example.invalid', 'commit', '-m', 'Smoke fixture');

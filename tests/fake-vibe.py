@@ -11,8 +11,9 @@ import time
 
 SESSION = "2ebf1576-6b09-4ace-8623-4f41c7b056ee"
 
+version = os.environ.get("TEST_VIBE_VERSION", "3.2.5")
 if sys.argv[1:] == ["--version"]:
-    print("vibe " + os.environ.get("TEST_VIBE_VERSION", "3.2.5"))
+    print("vibe " + version)
     sys.exit()
 
 parser = argparse.ArgumentParser()
@@ -108,7 +109,8 @@ elif case == "broken_export":
     sys.exit(2)
 
 (opts.output_dir / "export.json").write_text(json.dumps({
-    "schema_version": 1, "vibe_version": "3.2.5", "session_id": session,
+    "schema_version": int(os.environ.get("TEST_VIBE_EXPORT_SCHEMA", "1")),
+    "vibe_version": os.environ.get("TEST_VIBE_EXPORT_VERSION", version), "session_id": session,
     "outcome": outcome, "exit_code": exit_code, "stop_reason": None, "error": error,
     "usage": {"input_tokens": 12, "output_tokens": 3, "cached_input_tokens": 2, "total_tokens": 15},
     "cost_usd": 0.0007, "steps": 2, "config": {"secret": "PRIVATE config"},

@@ -5,14 +5,14 @@ import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-export const VIBE_VERSION = '3.2.5';
+export const VIBE_VERSION_RANGE = '>=3.2.5 <3.3.0';
 const runVersion = promisify(execFile);
 
 // Archon v0.20.2 gives the plugin 10 seconds to finish cancellation.
 const STOP_GRACE_MS = 8_000;
 const MAX_ENTRY_CHARS = 4 * 1024 * 1024;
 
-type CliCheck = { executable: string } | { problem: string };
+type CliCheck = { executable: string; version: string } | { problem: string };
 
 export async function inspectVibe(
   env: NodeJS.ProcessEnv,
@@ -30,8 +30,12 @@ export async function inspectVibe(
     const { stdout } = await runVersion(executable, ['--version'], {
       env, cwd, signal, timeout: 3_000, killSignal: 'SIGKILL', maxBuffer: 4_096,
     });
-    if (stdout.trim() === `vibe ${VIBE_VERSION}`) return { executable };
-    return { problem: `Unsupported Vibe CLI version. This provider requires ${VIBE_VERSION}.` };
+    const version = /^vibe (\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?)$/.exec(stdout.trim())?.[1];
+    if (version && Bun.semver.satisfies(version, VIBE_VERSION_RANGE)) {
+      return { executable, version };
+    }
+    const installed = version ? ` ${version}` : '';
+    return { problem: `Unsupported Vibe CLI version${installed}. This provider supports ${VIBE_VERSION_RANGE}.` };
   } catch {
     return { problem: 'Could not run Vibe --version. Check that the executable is installed and runnable.' };
   }
