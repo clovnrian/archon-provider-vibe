@@ -16,11 +16,10 @@ The Archon process must find `vibe` on its `PATH`. Set `VIBE_BIN_PATH` to an
 absolute executable path to use a specific installation. Archon can install
 the plugin before Vibe is available. Run `archon doctor` to check CLI availability.
 
-The existing v0.1.0 binary release requires Vibe 3.2.5. The patch range above
-applies to builds from this source.
+Install v0.1.1 to use the patch range above.
 
 ```sh
-archon plugin add clovnrian/archon-provider-vibe@v0.1.0
+archon plugin add clovnrian/archon-provider-vibe@v0.1.1
 ```
 
 ## Workflow
@@ -47,7 +46,7 @@ saved model. Keep the same `VIBE_HOME` across turns. Archon supplies the checkou
 and node environment. Vibe applies its own workspace trust and approval settings.
 In programmatic mode Vibe denies calls that still require interactive approval.
 
-v0.1.0 supports host workflows and scalar `context: shared`. Container execution,
+The provider supports host workflows and scalar `context: shared`. Container execution,
 session forks, structured output, model discovery, and Archon-native chat tools
 are outside this release's scope.
 

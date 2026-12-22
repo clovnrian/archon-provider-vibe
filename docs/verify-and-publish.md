@@ -46,11 +46,11 @@ This source targets Archon **0.20.2** and stable Mistral Vibe releases from **3.
 
 Use a fresh terminal session with Archon 0.20.2 and a working Vibe login or model configuration for the release you are verifying. Set `VIBE_BIN_PATH` to an absolute path if you need to choose a specific executable. Repeat this check on both supported platforms if available.
 
-1. From a clone of this repository, create an isolated Archon home and install the tagged release. Replace `v0.1.0` with the published tag you want to test.
+1. From a clone of this repository, create an isolated Archon home and install the tagged release. Replace `v0.1.1` with the published tag you want to test.
 
    ```sh
    export ARCHON_HOME="$(mktemp -d)"
-   archon plugin add clovnrian/archon-provider-vibe@v0.1.0
+   archon plugin add clovnrian/archon-provider-vibe@v0.1.1
    archon plugin list
    archon doctor
    ```
